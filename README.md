@@ -86,7 +86,7 @@
 
 | Technology | Purpose |
 |---|---|
-| [![Java 17](https://img.shields.io/badge/Java%2017-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/) | Core language |
+| [![Java 25](https://img.shields.io/badge/Java%2017-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/) | Core language |
 | [![Spring Boot](https://img.shields.io/badge/Spring%20Boot%203.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot) | Application framework |
 | [![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F?logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security) | Authentication & authorization |
 | [![Spring Data JPA](https://img.shields.io/badge/Spring%20Data%20JPA-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-data-jpa) | ORM & database access layer |
