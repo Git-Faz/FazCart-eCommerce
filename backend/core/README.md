@@ -88,12 +88,16 @@ Existing documented endpoints (verify controllers for exact contracts):
 | POST | `/api/orders` | Place order |
 | GET | `/api/orders` | Order history |
 | GET | `/api/user/profile` | User profile |
+| POST | `/api/ai/search` | Authenticated AI semantic product search |
+| POST | `/api/ai/chat` | Authenticated AI catalogue chat |
 
 Swagger UI: `http://localhost:8080/swagger-ui.html` (confirm configured path).
 
-## AI integration (target architecture)
+## AI integration
 
-Expose frontend-facing AI search and chat routes through Core; proposed paths are `POST /api/ai/search` and `POST /api/ai/chat`. Forward validated requests to AI's `/internal/ai/search` and `/internal/ai/chat` endpoints using a configured service URL and internal bearer token. Preserve response contracts, ranked results and source product IDs. Apply appropriate authorization and separate AI rate limits. Configure bounded timeouts and concurrency; do not hold database transactions or connections while waiting for AI. Return controlled errors when AI is unavailable. Never expose the internal token or OpenAI credentials to the frontend. Confirm implementation status and exact configuration names in code.
+Core exposes `POST /api/ai/search` and `POST /api/ai/chat`. Both require a valid Core JWT. Core validates and forwards requests to AI's `/internal/ai/search` and `/internal/ai/chat` endpoints, preserving ranked products, answer text and source product IDs. AI receives a separate service bearer token; the user's JWT is not forwarded. Requests have bounded timeouts, at most 32 concurrent calls and a separate default rate limit of 20 requests per minute per client IP (capped at 1,000). AI failures return a controlled 503 response. Configure `AI_SERVICE_URL` (default `http://localhost:8000`) and `AI_INTERNAL_API_TOKEN` (same value as AI's `INTERNAL_API_TOKEN`). Optional controls are `AI_CONNECT_TIMEOUT`, `AI_READ_TIMEOUT`, `AI_MAX_CONCURRENT_REQUESTS` and `AI_RATE_LIMIT_PER_MINUTE`.
+
+Search request: `{"query":"laptop for video editing","limit":10}`. Chat request: `{"question":"Compare these laptops","limit":8}`. Both limits are optional and bounded from 1 to 20. Search returns `{"products":[...]}` with canonical product fields; chat returns `{"answer":"...","source_product_ids":[...]}`. No database transaction is held during the HTTP call.
 
 ## Local development
 
@@ -104,6 +108,8 @@ cd backend/core
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ecommerce
 export SPRING_DATASOURCE_USERNAME=your_username
 export SPRING_DATASOURCE_PASSWORD=your_password
+export AI_SERVICE_URL=http://localhost:8000
+export AI_INTERNAL_API_TOKEN=use-the-same-value-as-INTERNAL_API_TOKEN-in-ai-env
 ./mvnw spring-boot:run
 ```
 
@@ -130,4 +136,4 @@ Deploy Core independently using its multi-stage Dockerfile. Existing deployment 
 
 ## Scope and status
 
-Preserve existing commerce functionality. AI integration and shared database changes describe the agreed target architecture, not a claim that the migration is complete. Do not introduce payment providers, messaging infrastructure, new commerce features or a dedicated gateway without explicit approval. See `AGENTS.md` for implementation rules.
+Preserve existing commerce functionality. AI forwarding is implemented in Core and remains optional for ordinary commerce; the AI service must be running and configured for AI routes to succeed. Do not introduce payment providers, messaging infrastructure, new commerce features or a dedicated gateway without explicit approval. See `AGENTS.md` for implementation rules.

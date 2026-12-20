@@ -18,7 +18,7 @@ Validate inputs at API boundaries. Enforce ownership and role checks server-side
 
 ## AI integration
 
-Core is the frontend-facing entry point for AI Product Search and AI Chat Assistant. Reuse existing authentication and authorization; apply separate bounded AI rate limits. Forward validated requests to FastAPI using a configured URL and internal bearer token. Verify actual internal endpoint contracts in `../ai/` before implementation. Preserve ranked products, answer text and source product IDs. Do not forward user JWTs as service credentials or expose internal secrets. Configure timeouts, bounded concurrency and controlled failure responses. Do not hold database transactions or connections during remote AI calls. AI outages must not break normal commerce. Do not add a dedicated gateway, queues or new infrastructure without approval.
+Core is the frontend-facing entry point for AI Product Search and AI Chat Assistant through authenticated `POST /api/ai/search` and `/api/ai/chat`. Apply separate bounded AI rate limits. Forward validated requests to FastAPI using `AI_SERVICE_URL` and the internal bearer token in `AI_INTERNAL_API_TOKEN`. Verify contracts in `../ai/`; preserve ranked products, answer text and source product IDs. Do not forward user JWTs as service credentials or expose internal secrets. Configure timeouts and bounded concurrency with controlled 503 responses. Do not hold database transactions or connections during remote AI calls. AI outages must not break normal commerce. Do not add a dedicated gateway, queues or new infrastructure without approval.
 
 ## Security and reliability
 
