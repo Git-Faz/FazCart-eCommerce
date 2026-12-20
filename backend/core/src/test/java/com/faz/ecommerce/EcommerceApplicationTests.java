@@ -1,14 +1,19 @@
 package com.faz.ecommerce;
 
 import com.faz.ecommerce.controller.AuthController;
+import com.faz.ecommerce.controller.AiController;
 import com.faz.ecommerce.controller.CartController;
 import com.faz.ecommerce.controller.ProductController;
 import com.faz.ecommerce.dto.AuthResponse;
+import com.faz.ecommerce.dto.AiChatResponse;
+import com.faz.ecommerce.dto.AiProductResponse;
+import com.faz.ecommerce.dto.AiSearchResponse;
 import com.faz.ecommerce.entity.Product;
 import com.faz.ecommerce.exception.ResourceNotFoundException;
 import com.faz.ecommerce.security.JwtAuthenticationFilter;
 import com.faz.ecommerce.security.JwtUtil;
 import com.faz.ecommerce.service.AuthService;
+import com.faz.ecommerce.service.AiProxyService;
 import com.faz.ecommerce.service.CartService;
 import com.faz.ecommerce.service.CustomUserDetailsService;
 import com.faz.ecommerce.service.ProductService;
@@ -35,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = {
         AuthController.class,
+        AiController.class,
         ProductController.class,
         CartController.class
 })
@@ -46,6 +52,9 @@ class EcommerceApplicationTests {
 
     @MockBean
     private AuthService authService;
+
+    @MockBean
+    private AiProxyService aiProxyService;
 
     @MockBean
     private ProductService productService;
@@ -167,6 +176,49 @@ class EcommerceApplicationTests {
                 .andExpect(status().isNoContent());
 
         verify(cartService).clearCart();
+    }
+
+    @Test
+    void aiSearchForwardsValidatedRequestAndReturnsRankedProducts() throws Exception {
+        given(aiProxyService.search(ArgumentMatchers.any()))
+                .willReturn(new AiSearchResponse(List.of(
+                        new AiProductResponse(7L, "Laptop", 700L, "Portable", List.of("Computers"), 3, "image")
+                )));
+
+        mockMvc.perform(post("/api/ai/search")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"query":"laptop for video editing","limit":5}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].id").value(7))
+                .andExpect(jsonPath("$.products[0].imageUrl").value("image"));
+    }
+
+    @Test
+    void aiChatPreservesAnswerAndSourceIds() throws Exception {
+        given(aiProxyService.chat(ArgumentMatchers.any()))
+                .willReturn(new AiChatResponse("Compare these products", List.of(7L, 9L)));
+
+        mockMvc.perform(post("/api/ai/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"question":"Compare laptop 7 and 9"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answer").value("Compare these products"))
+                .andExpect(jsonPath("$.source_product_ids[0]").value(7))
+                .andExpect(jsonPath("$.source_product_ids[1]").value(9));
+    }
+
+    @Test
+    void aiSearchRejectsBlankQuery() throws Exception {
+        mockMvc.perform(post("/api/ai/search")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"query\":\" \"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(aiProxyService);
     }
 
 }
