@@ -43,7 +43,7 @@ def build_services(database: Database, settings: Settings) -> ApplicationService
             ChatOpenAI(
                 model=settings.openai_chat_model,
                 api_key=api_key,
-                temperature=0,
+                temperature=1,
                 timeout=30.0,
                 max_retries=2,
             )
