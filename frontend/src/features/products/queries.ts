@@ -3,7 +3,7 @@ import type { ProductsPage, UseProductsParams } from "./types";
 import { getProducts, getProductByName } from "./api";
 
 
-export function useProducts({ query, category, page, size, sortBy, direction, minPrice, maxPrice }: UseProductsParams) {
+export function useProducts({ query, category, page, size, sortBy, direction, minPrice, maxPrice, enabled = true }: UseProductsParams & { enabled?: boolean }) {
   const PAGE_SIZE = size ?? 15
   return useQuery<ProductsPage>({
     queryKey: ["products",
@@ -36,5 +36,6 @@ export function useProducts({ query, category, page, size, sortBy, direction, mi
       return res.data;
     },
     placeholderData: keepPreviousData,
+    enabled,
   });
 }

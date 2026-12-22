@@ -52,7 +52,7 @@ const Header = (): JSX.Element => {
     },
     {
       label: "Softwares",
-      href: "#",
+      href: `${p}software`,
     },
     {
       label: "Electronics",
@@ -60,7 +60,7 @@ const Header = (): JSX.Element => {
     },
     {
       label: "Kitchenware",
-      href: "#",
+      href: `${p}kitchenware`,
     },
   ];
 

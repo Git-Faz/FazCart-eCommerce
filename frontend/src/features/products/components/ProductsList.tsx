@@ -10,6 +10,8 @@ import { useAuth } from "@/features/auth/useAuth";
 import { useProducts } from "../queries";
 import { type ProductsListProps } from "../types";
 import { cn } from "@/shared/utils/utils";
+import { useAiProductSearch } from "@/features/ai/queries";
+import { Button } from "@/shared/components/ui/button";
 
 export default function ProductsList({
   query: propQuery,
@@ -21,6 +23,8 @@ export default function ProductsList({
   minPrice,
   maxPrice,
   className,
+  aiMode = false,
+  aiQuery = "",
 }: ProductsListProps): JSX.Element {
   const [searchParams] = useSearchParams();
 
@@ -42,11 +46,13 @@ export default function ProductsList({
     sortBy,
     direction,
     minPrice,
-    maxPrice
+    maxPrice,
+    enabled: !aiMode,
   });
+  const aiSearch = useAiProductSearch(aiQuery, aiMode);
   const { mutate: addToCart, isPending } = useAddToCart();
 
-  const products = data?.content ?? [];
+  const products = aiMode ? aiSearch.data?.products ?? [] : data?.content ?? [];
   const totalPages = data?.totalPages ?? 0;
 
   useEffect(() => {
@@ -78,10 +84,25 @@ export default function ProductsList({
     );
   }
 
-  if (isLoading || isFetching) return <Loading message="Loading Products..." />;
+  if (aiMode && !aiQuery) {
+    return <p className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-slate-600 dark:text-slate-300">Describe what you’re looking for, then submit to see relevant products.</p>;
+  }
 
-  if (isError) {
+  if (aiMode && (aiSearch.isLoading || aiSearch.isFetching)) {
+    return <div className="flex min-h-40 items-center justify-center" role="status"><Loading message="Finding relevant products…" /></div>;
+  }
+  if (!aiMode && (isLoading || isFetching)) return <Loading message="Loading Products..." />;
+
+  if (aiMode && aiSearch.isError) {
+    return <div className="mx-auto my-10 max-w-md px-4 text-center" role="alert"><p className="text-base font-medium">AI search is unavailable right now.</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Regular search is still available.</p><Button className="mt-4 bg-blue-600 text-white hover:bg-blue-700" onClick={() => void aiSearch.refetch()}>Retry AI search</Button></div>;
+  }
+
+  if (!aiMode && isError) {
     return <Error errorMsg="Could not load products..." />;
+  }
+
+  if (aiMode && products.length === 0) {
+    return <div className="mx-auto my-10 max-w-xl px-4 text-center"><h2 className="text-xl font-semibold">No relevant products found</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Try describing the product another way, or switch to regular search.</p></div>;
   }
 
   return (
@@ -110,7 +131,7 @@ export default function ProductsList({
         ))}
       </div>
 
-      {!hidePagination && (
+      {!aiMode && !hidePagination && (
         <div className="mt-8 flex justify-center gap-4">
           <button
             disabled={page === 0}

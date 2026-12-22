@@ -1,5 +1,6 @@
 import { type JSX } from "react";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import ProductsList from "@/features/products/components/ProductsList";
 import Body from "@/shared/components/layout/Body";
 import {
@@ -12,6 +13,9 @@ import {
 } from "@/shared/components/ui/select";
 
 function Products(): JSX.Element {
+  const [searchParams] = useSearchParams();
+  const aiMode = searchParams.get("mode") === "ai";
+  const aiQuery = searchParams.get("aiQuery") ?? "";
   const [sort, setSort] = useState("default");
   const [tempMin, setTempMin] = useState<number | undefined>();
   const [tempMax, setTempMax] = useState<number | undefined>();
@@ -32,7 +36,13 @@ function Products(): JSX.Element {
 
   return (
     <Body className="realtive mx-auto min-h-full w-full max-w-7xl px-2 py-5 sm:px-3 md:px-4 md:py-8 lg:px-4 lg:py-8">
-      {/* FILTER + SORT BAR */}
+      {aiMode ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-blue-200/70 px-2 pb-3 dark:border-blue-500/20 sm:px-0">
+          <p className="text-sm text-slate-600 dark:text-slate-300">AI results are ordered by relevance.</p>
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-500/15 dark:text-blue-200">AI search</span>
+        </div>
+      ) : (
+      /* FILTER + SORT BAR */
       <div className=" flex flex-wrap items-center gap-3 mb-5 justify-start md:justify-between lg:justify-end
         w-[93%] px-2 md:mx-auto lg:px-0 "
       >
@@ -95,8 +105,11 @@ function Products(): JSX.Element {
           </Select>
         </div>
       </div>
+      )}
 
       <ProductsList
+        aiMode={aiMode}
+        aiQuery={aiQuery}
         {...getSortParams()}
         minPrice={appliedMin}
         maxPrice={appliedMax}

@@ -49,6 +49,8 @@ export interface ProductsListProps {
   direction?: string;
   minPrice?: number;
   maxPrice?:number
+  aiMode?: boolean;
+  aiQuery?: string;
 }
 
 export interface ProductsPage {
